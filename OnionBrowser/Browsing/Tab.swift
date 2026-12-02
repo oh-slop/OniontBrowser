@@ -503,7 +503,7 @@ class Tab: UIView {
 
 		webView = WKWebView(frame: .zero, configuration: conf)
 
-#if DEBUG
+#if DEBUG || DEBUG_ACCESS
 		if #available(iOS 16.4, *) {
 			webView?.isInspectable = true
 		}

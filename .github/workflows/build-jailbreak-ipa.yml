@@ -39,6 +39,7 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
             PROVISIONING_PROFILE_SPECIFIER="" \
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) DEBUG_ACCESS' \
             > build.log 2>&1
           rc=$?
           grep -E "error:|\*\* BUILD" build.log
@@ -57,7 +58,10 @@ jobs:
             fi
             ldid -S "$bin"
           done
-          ldid -SResources/release.entitlements "$APP/$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$APP/Info.plist")"
+          # Release entitlements + get-task-allow so lldb/debugserver can attach.
+          cp Resources/release.entitlements ent.plist
+          /usr/libexec/PlistBuddy -c 'Add :get-task-allow bool true' ent.plist
+          ldid -Sent.plist "$APP/$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$APP/Info.plist")"
           mkdir -p out/Payload
           cp -R "$APP" out/Payload/
           (cd out && zip -qry OnionBrowser-jailbreak.ipa Payload)

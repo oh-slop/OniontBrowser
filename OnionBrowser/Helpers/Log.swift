@@ -15,7 +15,7 @@ public class Log {
 
 	static func error(for class: AnyClass, _ message: String) {
 		logger(for: `class`)?
-#if DEBUG
+#if DEBUG || DEBUG_ACCESS
 			.error("\(message, privacy: .public)")
 #else
 			.error("\(message)")
@@ -24,7 +24,7 @@ public class Log {
 
 	static func debug(for class: AnyClass, _ message: String) {
 		logger(for: `class`)?
-#if DEBUG
+#if DEBUG || DEBUG_ACCESS
 			.debug("\(message, privacy: .public)")
 #else
 			.debug("\(message)")
@@ -33,7 +33,7 @@ public class Log {
 
 	static func log(for class: AnyClass, level: OSLogType = .default, _ message: String) {
 		logger(for: `class`)?
-#if DEBUG
+#if DEBUG || DEBUG_ACCESS
 			.log(level: level, "\(message, privacy: .public)")
 #else
 			.log(level: level, "\(message)")
