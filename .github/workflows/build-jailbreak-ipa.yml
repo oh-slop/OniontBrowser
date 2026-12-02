@@ -1,0 +1,70 @@
+name: Build jailbreak IPA
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # mk_build_versions.sh needs git history
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Install ldid
+        run: brew install ldid
+
+      - name: Build (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project OnionBrowser.xcodeproj \
+            -scheme OnionBrowser \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            IPHONEOS_DEPLOYMENT_TARGET=15.0 \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            | tee build.log | grep -E "error:|warning: .*deprecated|\*\* BUILD" || true
+          test "${PIPESTATUS[0]}" = 0 || { tail -200 build.log; exit 1; }
+
+      - name: Fakesign and package
+        run: |
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)
+          echo "App: $APP"
+          # Fakesign nested frameworks/dylibs first, then the main binary with entitlements.
+          find "$APP" \( -name '*.dylib' -o -name '*.framework' \) -print0 | while IFS= read -r -d '' f; do
+            if [ -d "$f" ]; then
+              bin="$f/$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$f/Info.plist")"
+            else
+              bin="$f"
+            fi
+            ldid -S "$bin"
+          done
+          ldid -SResources/release.entitlements "$APP/$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$APP/Info.plist")"
+          mkdir -p out/Payload
+          cp -R "$APP" out/Payload/
+          (cd out && zip -qry OnionBrowser-jailbreak.ipa Payload)
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OnionBrowser-jailbreak-ipa
+          path: out/OnionBrowser-jailbreak.ipa
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: build-log
+          path: build.log
