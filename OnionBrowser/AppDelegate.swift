@@ -168,13 +168,8 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 		if Settings.muteWithSwitch {
 			try? session.setCategory(.ambient)
 
-			if #available(iOS 27.0, *) {
-				Task {
-					try? await session.deactivate()
-				}
-			} else {
-				try? session.setActive(false)
-			}
+			// iOS 27's async `deactivate()` needs the iOS 27 SDK (Xcode 27); not needed for iOS 16 targets.
+			try? session.setActive(false)
 		}
 		else {
 			try? session.setCategory(.playback)
