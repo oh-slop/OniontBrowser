@@ -16,5 +16,5 @@ include $(THEOS_MAKE_PATH)/tweak.mk
 
 # Embed shim.js into the binary (shim_js[], shim_js_len).
 before-all::
-	@xxd -i shim.js > shim.inc
+	@perl -e 'local $$/; my $$d = <>; print "unsigned char shim_js[] = {", join(",", map { sprintf "0x%02x", $$_ } unpack("C*", $$d)), "};\nunsigned int shim_js_len = ", length($$d), ";\n"' shim.js > shim.inc
 

@@ -157,6 +157,9 @@ static NSURLResponse *DLPatchResponse(NSHTTPURLResponse *r, BOOL *patched) {
 
 #pragma mark hooks
 
+@interface WKNetworkSessionDelegate : NSObject <NSURLSessionDataDelegate>
+@end
+
 %hook WKNetworkSessionDelegate
 
 - (void)URLSession:(NSURLSession *)session dataTask:(NSURLSessionDataTask *)dataTask didReceiveResponse:(NSURLResponse *)response completionHandler:(void (^)(NSURLSessionResponseDisposition))completionHandler {
