@@ -1,0 +1,9 @@
+Package: org.oniont.downlevel
+Name: Downlevel
+Version: 0.0.1
+Architecture: iphoneos-arm
+Description: Rewrites modern JS/CSS for older WebKit (stage 1: logging only).
+Maintainer: oh-slop
+Author: oh-slop
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000)
