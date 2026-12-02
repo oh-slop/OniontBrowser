@@ -6,9 +6,15 @@ INSTALL_TARGET_PROCESSES = com.apple.WebKit.Networking
 include $(THEOS)/makefiles/common.mk
 
 TWEAK_NAME = Downlevel
-Downlevel_FILES = Tweak.x
+Downlevel_FILES = Tweak.x dlhtml.c
+Downlevel_FRAMEWORKS = JavaScriptCore
 Downlevel_CFLAGS = -fobjc-arc
 # Plain ObjC runtime swizzling; no Substrate/ElleKit hooking API needed.
 Downlevel_LOGOS_DEFAULT_GENERATOR = internal
 
 include $(THEOS_MAKE_PATH)/tweak.mk
+
+# Embed shim.js into the binary (shim_js[], shim_js_len).
+before-all::
+	@xxd -i shim.js > shim.inc
+
