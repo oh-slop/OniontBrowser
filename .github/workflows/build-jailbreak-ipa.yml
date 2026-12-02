@@ -20,9 +20,12 @@ jobs:
       - name: Install ldid
         run: brew install ldid
 
+      - name: Generate version.h / credits.html
+        run: SRCROOT="$PWD" bash build-util/mk_build_versions.sh
+
       - name: Build (unsigned)
         run: |
-          set -o pipefail
+          set +e
           xcodebuild build \
             -project OnionBrowser.xcodeproj \
             -scheme OnionBrowser \
@@ -36,8 +39,10 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
             PROVISIONING_PROFILE_SPECIFIER="" \
-            | tee build.log | grep -E "error:|warning: .*deprecated|\*\* BUILD" || true
-          test "${PIPESTATUS[0]}" = 0 || { tail -200 build.log; exit 1; }
+            > build.log 2>&1
+          rc=$?
+          grep -E "error:|\*\* BUILD" build.log
+          [ $rc = 0 ] || { tail -150 build.log; exit 1; }
 
       - name: Fakesign and package
         run: |
